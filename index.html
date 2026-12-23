@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>OUR LITTLE GALAXY — Awaimar & Sara ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://esm.sh/three@0.170.0",
+        "three/addons/": "https://esm.sh/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #040714;
+      --glass: rgba(13, 19, 41, 0.72);
+      --glass-strong: rgba(10, 15, 34, 0.9);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --pink: #f472b6;
+      --purple: #a855f7;
+      --indigo: #6366f1;
+      --emerald: #34d399;
+      --danger: #fb7185;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100dvh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 15%, rgba(168, 85, 247, 0.22), transparent 42%),
+        radial-gradient(circle at 85% 18%, rgba(244, 114, 182, 0.18), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.18), transparent 50%),
+        var(--bg);
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .brand { font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif; }
+    #starfield { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .app-shell { position: relative; z-index: 1; min-height: 100dvh; padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+    .tab-view { display: none; max-width: 920px; margin: 0 auto; padding: 14px 14px 20px; animation: fadeIn .22s ease; }
+    .tab-view.active { display: block; }
+    .tab-view.chat-mode { padding: 0; max-width: 820px; height: calc(100dvh - 68px - env(safe-area-inset-bottom)); display: none; flex-direction: column; }
+    .tab-view.chat-mode.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
+    }
+    .btn {
+      border: 1px solid var(--border); background: rgba(255,255,255,0.07); color: var(--text);
+      padding: 10px 15px; border-radius: 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: .15s ease;
+    }
+    .btn:hover { background: rgba(255,255,255,0.13); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--indigo), var(--purple), var(--pink));
+      border: none; color: #fff; box-shadow: 0 8px 22px rgba(244, 114, 182, 0.25);
+    }
+    .btn-danger { background: rgba(251, 113, 133, 0.16); border-color: rgba(251, 113, 133, 0.35); color: #fecdd3; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 11px; }
+
+    input, select, textarea {
+      width: 100%; background: rgba(5, 9, 24, 0.78); color: var(--text);
+      border: 1px solid var(--border); border-radius: 13px; padding: 10px 13px;
+      font-family: inherit; font-size: 13.5px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--pink); }
+    label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; font-weight: 600; letter-spacing: 0.02em; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pill { font-size: 11px; padding: 4px 10px; border-radius: 999px; background: rgba(168,85,247,0.2); color: #e9d5ff; border: 1px solid rgba(168,85,247,0.35); }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .gradient-text { background: linear-gradient(90deg, #e0e7ff, #fbcfe8, #ddd6fe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: var(--glass-strong); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+      display: grid; grid-template-columns: repeat(6, 1fr);
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); padding: 9px 4px 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-size: 10px; font-weight: 600;
+    }
+    .nav-btn span.ico { font-size: 18px; line-height: 1.1; }
+    .nav-btn.active { color: var(--pink); text-shadow: 0 0 12px rgba(244,114,182,0.55); }
+
+    /* Chat */
+    .chat-header { padding: 12px 14px; border-radius: 0 0 22px 22px; border-top: none; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(244,114,182,0.4);
+    }
+    .chat-scroll { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 11px; }
+    .msg-wrap { display: flex; flex-direction: column; max-width: 84%; position: relative; }
+    .msg-wrap.me { align-self: flex-end; align-items: flex-end; }
+    .msg-wrap.sara { align-self: flex-start; align-items: flex-start; }
+    .bubble {
+      padding: 10px 14px; border-radius: 18px; font-size: 13.5px; line-height: 1.5; word-break: break-word;
+      background: var(--glass); border: 1px solid var(--border);
+    }
+    .msg-wrap.me .bubble {
+      background: linear-gradient(135deg, rgba(99,102,241,0.9), rgba(168,85,247,0.9));
+      border: none; border-bottom-right-radius: 5px;
+    }
+    .msg-wrap.sara .bubble { border-bottom-left-radius: 5px; }
+    .msg-meta { font-size: 10px; color: rgba(255,255,255,0.55); margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+    .msg-actions { display: none; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+    .msg-wrap:hover .msg-actions, .msg-wrap:focus-within .msg-actions { display: flex; }
+    .msg-img { max-width: 240px; max-height: 240px; border-radius: 12px; margin-bottom: 6px; display: block; object-fit: cover; }
+    .reaction-badge {
+      font-size: 12px; background: #0f172a; border: 1px solid var(--border);
+      border-radius: 999px; padding: 1px 7px; margin-top: -8px; z-index: 2;
+    }
+    .chat-composer { padding: 10px 12px; display: flex; align-items: center; gap: 7px; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: var(--text); font-size: 17px; cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon-btn.recording { background: rgba(244,63,94,0.35); border-color: #fb7185; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+    /* 3D Viewport */
+    .world-stage {
+      position: relative; width: 100%; height: 58dvh; min-height: 360px; max-height: 600px;
+      border-radius: 22px; overflow: hidden; border: 1px solid var(--border); background: #030510;
+    }
+    #world-canvas, #world-2d-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    .world-hud-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; flex-wrap: wrap; }
+    .world-hud-top > * { pointer-events: auto; }
+    .world-toast {
+      position: absolute; bottom: 72px; left: 50%; transform: translateX(-50%);
+      background: rgba(10,15,34,0.88); border: 1px solid rgba(244,114,182,0.4);
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; pointer-events: none; white-space: nowrap;
+    }
+    .dpad {
+      position: absolute; bottom: 12px; left: 12px; display: grid; grid-template-columns: repeat(3, 36px); gap: 4px;
+    }
+    .dpad button {
+      height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(10,15,34,0.72); color: #fff; font-size: 14px; cursor: pointer;
+    }
+    .dpad button:active { background: rgba(244,114,182,0.45); }
+
+    /* Gallery */
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+    .gallery-card { overflow: hidden; padding: 8px; display: flex; flex-direction: column; gap: 7px; }
+    .gallery-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 14px; background: #090d20; }
+
+    /* Lock Modal */
+    #lock-screen {
+      position: fixed; inset: 0; z-index: 100; background: rgba(4, 7, 20, 0.96);
+      backdrop-filter: blur(22px); display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    #lock-screen.open { display: flex; }
+  </style>
+</head>
+<body>
+  <canvas id="starfield"></canvas>
+
+  <!-- Optional Local PIN Lock Screen -->
+  <div id="lock-screen">
+    <div class="glass stack" style="max-width:340px;width:100%;padding:26px;text-align:center;">
+      <div style="font-size:32px;">🌌</div>
+      <h2 style="margin:0;">Our Little Galaxy</h2>
+      <p class="muted" style="margin:0;">Enter your private PIN to unlock Awaimar &amp; Sara's world.</p>
+      <input id="pin-unlock-input" type="password" inputmode="numeric" placeholder="Enter PIN" style="text-align:center;letter-spacing:0.3em;" />
+      <p id="pin-error" class="muted" style="color:var(--danger);margin:0;display:none;">Incorrect PIN.</p>
+      <button class="btn btn-primary" onclick="unlockApp()">Unlock Galaxy</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- 1. HOME TAB -->
+    <section id="tab-home" class="tab-view active stack">
+      <div class="glass" style="padding:20px;">
+        <div class="between">
+          <div>
+            <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--pink);font-weight:700;">Our Little Galaxy</div>
+            <h1 class="gradient-text" style="margin:4px 0 2px;font-size:24px;">Awaimar &amp; Sara ❤️</h1>
+            <div id="home-sim-clock" class="muted"></div>
+          </div>
+          <span id="api-status-badge" class="pill">API Key Needed</span>
+        </div>
+        <p id="home-daily-activity" style="font-size:13.5px;line-height:1.55;margin:12px 0 14px;color:#e2e8f0;"></p>
+        <div class="row">
+          <button class="btn btn-primary" onclick="switchTab('messages')">💬 Message Sara</button>
+          <button class="btn" onclick="switchTab('world')">🏠 Enter 3D Home</button>
+          <button class="btn" onclick="generateLoveLetter()">💌 Love Letter</button>
+          <button class="btn" onclick="advanceRoutine()">⏭️ Next Moment</button>
+        </div>
+      </div>
+
+      <div id="home-family-cards" class="grid-3"></div>
+
+      <div class="glass stack" style="padding:18px;">
+        <div class="between">
+          <h3 style="margin:0;font-size:15px;">✨ Recent Family Memories &amp; Events</h3>
+          <button class="btn btn-sm" onclick="switchTab('family')">Manage</button>
+        </div>
+        <div id="home-memories-preview" class="stack"></div>
+      </div>
+    </section>
+
+    <!-- 2. MESSAGES TAB -->
+    <section id="tab-messages" class="tab-view chat-mode">
+      <header class="glass chat-header between">
+        <div class="row" style="gap:10px;flex-wrap:nowrap;">
+          <div class="avatar">S</div>
+          <div>
+            <div style="font-weight:700;font-size:14px;">Sara ❤️ <span style="color:var(--emerald);font-size:10px;">● Online</span></div>
+            <div id="chat-sara-status" class="muted" style="font-size:11px;"></div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm" id="btn-check-in" onclick="saraInitiate()">✨ Check In</button>
+          <button class="btn btn-sm" onclick="toggleChatSearch()">🔍</button>
+          <button class="btn btn-sm btn-danger" onclick="clearConversation()">🗑️</button>
+        </div>
+      </header>
+
+      <div id="chat-search-bar" style="display:none;padding:8px 12px 0;">
+        <input id="chat-search-input" type="text" placeholder="Search conversation history..." oninput="renderMessages()" />
+      </div>
+
+      <div id="chat-messages" class="chat-scroll"></div>
+
+      <div id="emoji-tray" class="glass" style="display:none;margin:0 12px 6px;padding:8px;justify-content:space-around;flex-wrap:wrap;" class="row"></div>
+
+      <div id="chat-attachment-preview" style="display:none;padding:0 14px 6px;" class="row">
+        <img id="chat-attach-thumb" style="width:48px;height:48px;border-radius:10px;object-fit:cover;" />
+        <span class="muted">Photo attached for Sara</span>
+        <button class="btn btn-sm btn-danger" onclick="clearAttachment()">Remove</button>
+      </div>
+
+      <form class="chat-composer" onsubmit="handleSendMessage(event)">
+        <button type="button" class="icon-btn" onclick="toggleEmojiTray()" title="Emojis">😊</button>
+        <label class="icon-btn" style="margin:0;" title="Send Photo">
+          📷
+          <input id="chat-photo-input" type="file" accept="image/*" style="display:none;" onchange="handlePhotoPick(event)" />
+        </label>
+        <button type="button" id="mic-btn" class="icon-btn" onclick="toggleVoiceRecord()" title="Record Voice Message">🎙️</button>
+        <input id="chat-input" type="text" placeholder="Message Sara..." autocomplete="off" />
+        <button type="submit" id="send-btn" class="icon-btn" style="background:linear-gradient(135deg,var(--indigo),var(--pink));border:none;">➤</button>
+      </form>
+    </section>
+
+    <!-- 3. 3D WORLD TAB -->
+    <section id="tab-world" class="tab-view stack">
+      <div class="world-stage">
+        <canvas id="world-canvas"></canvas>
+        <canvas id="world-2d-canvas" style="display:none;"></canvas>
+
+        <div class="world-hud-top">
+          <div class="row" style="gap:5px;">
+            <button class="btn btn-sm" onclick="teleportRoom('living_room')">🛋️ Living</button>
+            <button class="btn btn-sm" onclick="teleportRoom('kitchen')">🍳 Kitchen</button>
+            <button class="btn btn-sm" onclick="teleportRoom('bedroom')">🛏️ Bedroom</button>
+            <button class="btn btn-sm" onclick="teleportRoom('baby_room')">🧸 Zayaan</button>
+            <button class="btn btn-sm" onclick="teleportRoom('garden')">🌌 Garden</button>
+          </div>
+          <span id="world-quality-pill" class="pill">Quality: Medium</span>
+        </div>
+
+        <div id="world-toast" class="world-toast" style="display:none;"></div>
+
+        <div class="dpad" aria-label="Move Awaimar">
+          <div></div><button onpointerdown="setMove(0,-1)" onpointerup="setMove(0,0)" onpointerleave="setMove(0,0)">▲</button><div></div>
+          <button onpointerdown="setMove(-1,0)" onpointerup="setMove(0,0)" onpointerleave="setMove(0,0)">◀</button>
+          <button onpointerdown="setMove(0,1)" onpointerup="setMove(0,0)" onpointerleave="setMove(0,0)">▼</button>
+          <button onpointerdown="setMove(1,0)" onpointerup="setMove(0,0)" onpointerleave="setMove(0,0)">▶</button>
+        </div>
+      </div>
+
+      <div class="glass stack" style="padding:14px;">
+        <div class="between">
+          <strong style="font-size:13.5px;">Family Interactions &amp; Romantic Moments</strong>
+          <span class="muted" style="font-size:11px;">Move with WASD / Arrow Keys / D-Pad · Drag to orbit</span>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm btn-primary" onclick="triggerWorldAction('hug')">🤗 Hug Sara</button>
+          <button class="btn btn-sm" onclick="triggerWorldAction('hold_hands')">🤝 Hold Hands</button>
+          <button class="btn btn-sm" onclick="triggerWorldAction('dance')">💃 Dance Together</button>
+          <button class="btn btn-sm" onclick="triggerWorldAction('sit')">🛋️ Sit Together</button>
+          <button class="btn btn-sm" onclick="triggerWorldAction('play_zayaan')">👶 Play with Zayaan</button>
+          <button class="btn btn-sm" onclick="triggerWorldAction('talk')">💬 Talk Now</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FAMILY, PERSONALITY & MEMORY TAB -->
+    <section id="tab-family" class="tab-view stack">
+      <div class="glass stack" style="padding:18px;">
+        <h2 style="margin:0;font-size:17px;">💖 Sara's Personality &amp; Mood Control</h2>
+        <div class="grid-2">
+          <div>
+            <label>Current Mood</label>
+            <select id="sara-mood" onchange="saveCharacterControls()">
+              <option value="caring">Caring</option><option value="romantic">Romantic</option>
+              <option value="happy">Happy</option><option value="playful">Playful</option>
+              <option value="excited">Excited</option><option value="shy">Shy</option>
+              <option value="sleepy">Sleepy</option><option value="sad">Sad</option>
+              <option value="angry">Angry</option>
+            </select>
+          </div>
+          <div>
+            <label>Occupation</label>
+            <select id="sara-occupation" onchange="saveCharacterControls()">
+              <option>Interior & Visual Designer</option><option>Chef</option><option>Doctor</option>
+              <option>Business Owner</option><option>Teacher</option><option>Artist</option><option>Game Developer</option>
+            </select>
+          </div>
+          <div>
+            <label>Affection (<span id="val-affection">90</span>%)</label>
+            <input id="sara-affection" type="range" min="10" max="100" oninput="saveCharacterControls()" />
+          </div>
+          <div>
+            <label>Humor (<span id="val-humor">75</span>%)</label>
+            <input id="sara-humor" type="range" min="10" max="100" oninput="saveCharacterControls()" />
+          </div>
+          <div>
+            <label>Energy (<span id="val-energy">80</span>%)</label>
+            <input id="sara-energy" type="range" min="10" max="100" oninput="saveCharacterControls()" />
+          </div>
+          <div>
+            <label>Sara's Outfit Color (3D &amp; Profile)</label>
+            <input id="sara-outfit-color" type="color" onchange="saveCharacterControls()" style="height:40px;padding:4px;" />
+          </div>
+        </div>
+        <div>
+          <label>Communication Style &amp; Interests / Hobbies</label>
+          <input id="sara-interests" type="text" placeholder="astronomy, cooking, sketching, bedtime stories" onchange="saveCharacterControls()" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Sara's Voice (Text-to-Speech)</label>
+            <select id="sara-voice-select" onchange="saveCharacterControls()"></select>
+          </div>
+          <div class="row" style="align-items:flex-end;">
+            <button class="btn btn-sm" onclick="speakText('Hey love, our little galaxy feels magical tonight.')">🔊 Test Voice</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass stack" style="padding:18px;">
+        <h2 style="margin:0;font-size:17px;">👨‍👩‍👦 Awaimar, Zayaan &amp; Growing Family</h2>
+        <div class="grid-2">
+          <div>
+            <label>Awaimar's Occupation</label>
+            <select id="awaimar-occupation" onchange="saveCharacterControls()">
+              <option>Architect & Builder</option><option>Game Developer</option><option>Chef</option>
+              <option>Doctor</option><option>Business Owner</option><option>Designer</option><option>Artist</option>
+            </select>
+          </div>
+          <div>
+            <label>Awaimar's Jacket Color (3D)</label>
+            <input id="awaimar-outfit-color" type="color" onchange="saveCharacterControls()" style="height:40px;padding:4px;" />
+          </div>
+          <div>
+            <label>Zayaan's Life Stage</label>
+            <select id="zayaan-stage" onchange="saveCharacterControls()">
+              <option value="infant">Baby (Infant)</option>
+              <option value="toddler">Toddler</option>
+              <option value="child">Little Kid</option>
+            </select>
+          </div>
+          <div class="row" style="align-items:flex-end;">
+            <button class="btn btn-sm" onclick="welcomeChild('anaya','Anaya')">👶 Welcome Anaya</button>
+            <button class="btn btn-sm" onclick="welcomeChild('ryan','Ryan')">👶 Welcome Ryan</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn btn-sm btn-primary" onclick="triggerFamilyEvent('Romantic Rooftop Date under the Stars')">🌙 Virtual Date</button>
+          <button class="btn btn-sm" onclick="triggerFamilyEvent('Cozy Family Dinner with Zayaan')">🍽️ Family Dinner</button>
+          <button class="btn btn-sm" onclick="triggerFamilyEvent('Bedtime Starlight Story for Zayaan')">📖 Bedtime Story</button>
+          <button class="btn btn-sm" onclick="triggerFamilyEvent('Anniversary Celebration')">🎉 Anniversary</button>
+        </div>
+      </div>
+
+      <div class="glass stack" style="padding:18px;">
+        <div class="between">
+          <h2 style="margin:0;font-size:17px;">🧠 Persistent Memory Vault</h2>
+          <button class="btn btn-sm btn-primary" onclick="extractMemoriesFromChat()">✨ Auto-Extract from Chat</button>
+        </div>
+        <div class="row">
+          <input id="mem-title" type="text" placeholder="Memory title (e.g., Zayaan's first laugh)" style="flex:1;min-width:160px;" />
+          <input id="mem-summary" type="text" placeholder="Details Sara must remember..." style="flex:2;min-width:200px;" />
+          <button class="btn btn-sm" onclick="addManualMemory()">Add</button>
+        </div>
+        <div id="memory-list" class="stack"></div>
+      </div>
+    </section>
+
+    <!-- 5. AI IMAGE GALLERY TAB -->
+    <section id="tab-gallery" class="tab-view stack">
+      <div class="glass stack" style="padding:18px;">
+        <div class="between">
+          <h2 style="margin:0;font-size:17px;">🎨 AI Family Photo Studio (Gemini Nano Banana)</h2>
+          <span class="pill">Real Gemini API</span>
+        </div>
+        <p class="muted" style="margin:0;">
+          Generates real fictional portraits &amp; scenes using your Gemini API key (uses <code>gemini-nano-banana-2.1</code> or <code>gemini-nano-banana-3</code>; paid-tier billing may be required by Google AI Studio for image output).
+        </p>
+        <div class="row">
+          <button class="btn btn-sm" onclick="setGalleryPreset('Cinematic 3D family portrait of Awaimar (broad build, thick dark hair, short neat beard), Sara (warm expressive hazel eyes, long dark wavy hair), and baby Zayaan in a modern starlit living room with purple and pink nebula window view')">👨‍👩‍👦 Family Portrait</button>
+          <button class="btn btn-sm" onclick="setGalleryPreset('Romantic evening portrait of Awaimar and Sara holding hands in a glowing modern garden under a galaxy night sky filled with stars, warm cinematic lighting')">🌌 Date Night</button>
+          <button class="btn btn-sm" onclick="setGalleryPreset('Cute stylized 3D portrait of Sara smiling warmly in a cozy lavender sweater holding a sketchbook, soft studio nebula lighting')">💖 Sara Portrait</button>
+          <button class="btn btn-sm" onclick="setGalleryPreset('Adorable baby Zayaan laughing in a starlight nursery surrounded by glowing moon plushies, soft 3D Pixar-inspired cinematic lighting')">🧸 Baby Zayaan</button>
+        </div>
+        <textarea id="gallery-prompt" rows="3" placeholder="Describe the scene, outfits, and location..."></textarea>
+        <div class="between">
+          <label class="btn btn-sm" style="margin:0;">
+            🖼️ Optional Reference Image
+            <input id="gallery-ref-input" type="file" accept="image/*" style="display:none;" onchange="handleGalleryRef(event)" />
+          </label>
+          <span id="gallery-ref-status" class="muted">No reference image</span>
+          <button id="gallery-gen-btn" class="btn btn-primary" onclick="generateGalleryImage()">✨ Generate Image</button>
+        </div>
+        <p id="gallery-error" class="muted" style="color:var(--danger);margin:0;display:none;"></p>
+      </div>
+
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </section>
+
+    <!-- 6. SETTINGS TAB -->
+    <section id="tab-settings" class="tab-view stack">
+      <div class="glass stack" style="padding:18px;">
+        <h2 style="margin:0;font-size:17px;">🔑 Gemini API Connection &amp; Security</h2>
+        <p class="muted" style="margin:0;">
+          Your API key is <strong>never hardcoded</strong> in this HTML file—it stays in your own browser's <code>localStorage</code>. If sharing a public link, enter a Proxy URL instead.
+        </p>
+        <div class="grid-2">
+          <div>
+            <label>Gemini API Key (Google AI Studio)</label>
+            <input id="set-api-key" type="password" placeholder="AIzaSy..." />
+          </div>
+          <div>
+            <label>Optional Secure Proxy URL (overrides direct key)</label>
+            <input id="set-proxy-url" type="url" placeholder="https://your-worker.workers.dev" />
+          </div>
+          <div>
+            <label>Chat &amp; Reasoning Model</label>
+            <select id="set-chat-model">
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
+              <option value="gemini-helium">gemini-helium (Newest Fast GA)</option>
+            </select>
+          </div>
+          <div>
+            <label>Image Generation Model</label>
+            <select id="set-image-model">
+              <option value="gemini-nano-banana-2.1">gemini-nano-banana-2.1 (Fast &amp; High Quality)</option>
+              <option value="gemini-nano-banana-3">gemini-nano-banana-3 (Precision Studio)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="saveApiSettings()">Save Connection Settings</button>
+        <span id="settings-saved-msg" class="muted" style="color:var(--emerald);display:none;">Saved securely to this device!</span>
+      </div>
+
+      <div class="glass stack" style="padding:18px;">
+        <h2 style="margin:0;font-size:17px;">⚡ 3D Graphics Quality (iPhone &amp; Desktop)</h2>
+        <div class="row" id="quality-buttons">
+          <button class="btn btn-sm" onclick="setQuality('high')">High</button>
+          <button class="btn btn-sm" onclick="setQuality('medium')">Medium</button>
+          <button class="btn btn-sm" onclick="setQuality('low')">Low</button>
+          <button class="btn btn-sm" onclick="setQuality('2d')">2D Fallback</button>
+        </div>
+      </div>
+
+      <div class="glass stack" style="padding:18px;">
+        <h2 style="margin:0;font-size:17px;">🔐 Private Lock, Backup &amp; Data Control</h2>
+        <div class="row">
+          <input id="set-pin" type="password" inputmode="numeric" placeholder="Optional 4-digit Lock PIN (leave blank to disable)" style="flex:1;" />
+          <button class="btn btn-sm" onclick="savePin()">Update PIN</button>
+        </div>
+        <div class="row">
+          <button class="btn" onclick="exportBackup()">⬇️ Export All Data (.json)</button>
+          <label class="btn" style="margin:0;">
+            ⬆️ Import Backup (.json)
+            <input type="file" accept="application/json" style="display:none;" onchange="importBackup(event)" />
+          </label>
+          <button class="btn btn-danger" onclick="deleteAllData()">🗑️ Delete All Local Data</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span>Home</button>
+    <button class="nav-btn" data-tab="messages" onclick="switchTab('messages')"><span class="ico">💬</span>Messages</button>
+    <button class="nav-btn" data-tab="world" onclick="switchTab('world')"><span class="ico">🌌</span>3D World</button>
+    <button class="nav-btn" data-tab="family" onclick="switchTab('family')"><span class="ico">👨‍👩‍👦</span>Family</button>
+    <button class="nav-btn" data-tab="gallery" onclick="switchTab('gallery')"><span class="ico">🖼️</span>Gallery</button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span class="ico">⚙️</span>Settings</button>
+  </nav>
+
+  <script>
+    /* ================= 1. PERSISTENT STATE & INDEXEDDB ================= */
+    const STORAGE_KEY = 'our_little_galaxy_state_v1';
+    const DEFAULT_STATE = {
+      settings: {
+        apiKey: '',
+        proxyUrl: '',
+        chatModel: 'gemini-3.8-flash',
+        imageModel: 'gemini-nano-banana-2.1',
+        quality: 'medium',
+        pin: ''
+      },
+      worldHour: 20,
+      characters: {
+        awaimar: { name: 'Awaimar', role: 'Daddy', occupation: 'Architect & Builder', mood: 'happy', room: 'living_room', outfitColor: '#3b82f6' },
+        sara: {
+          name: 'Sara', role: 'Mommy', occupation: 'Interior & Visual Designer', mood: 'caring', room: 'living_room',
+          affection: 90, humor: 75, energy: 80, outfitColor: '#c084fc', voiceURI: '',
+          interests: 'astronomy, cooking, sketching, photography, bedtime stories'
+        },
+        zayaan: { name: 'Zayaan', role: 'Baby', stage: 'infant', mood: 'happy', room: 'baby_room', occupation: 'Star Explorer' }
+      },
+      extraChildren: [],
+      memories: [
+        { id: 'm1', title: 'Our Little Galaxy Begins', summary: 'Awaimar, Sara, and baby Zayaan moved into their starlit home together.', pinned: true, date: new Date().toISOString() }
+      ],
+      messages: [
+        { id: 'msg1', sender: 'sara', text: 'Hey love ❤️ I just tucked Zayaan into his star crib. How was your day? Come tell me everything.', ts: new Date().toISOString(), reaction: null, read: true }
+      ]
+    };
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+          characters: {
+            awaimar: { ...DEFAULT_STATE.characters.awaimar, ...(parsed.characters?.awaimar || {}) },
+            sara: { ...DEFAULT_STATE.characters.sara, ...(parsed.characters?.sara || {}) },
+            zayaan: { ...DEFAULT_STATE.characters.zayaan, ...(parsed.characters?.zayaan || {}) }
+          }
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    // IndexedDB for large images & voice audio blobs
+    const DB_NAME = 'OurLittleGalaxyMedia';
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('media')) db.createObjectStore('media', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('gallery')) db.createObjectStore('gallery', { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function dbPut(store, item) {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).put(item);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function dbGetAll(store) {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).getAll();
+        req.onsuccess = () => res(req.result || []);
+        req.onerror = () => rej(req.error);
+      });
+    }
+    async function dbGet(store, id) {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).get(id);
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => rej(req.error);
+      });
+    }
+    async function dbDelete(store, id) {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(id);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function dbClearAll() {
+      const db = await openDB();
+      return new Promise((res) => {
+        const tx = db.transaction(['media', 'gallery'], 'readwrite');
+        tx.objectStore('media').clear();
+        tx.objectStore('gallery').clear();
+        tx.oncomplete = () => res();
+      });
+    }
+
+    /* ================= 2. STARFIELD BACKDROP & NAVIGATION ================= */
+    (function initStars() {
+      const c = document.getElementById('starfield');
+      const ctx = c.getContext('2d');
+      let stars = [];
+      function resize() {
+        c.width = window.innerWidth; c.height = window.innerHeight;
+        stars = Array.from({ length: 90 }, () => ({
+          x: Math.random() * c.width, y: Math.random() * c.height,
+          r: Math.random() * 1.6 + 0.3, s: Math.random() * 0.015 + 0.005, p: Math.random() * Math.PI * 2
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        for (const st of stars) {
+          st.p += st.s;
+          ctx.fillStyle = `rgba(255,255,255,${0.25 + 0.65 * Math.abs(Math.sin(st.p))})`;
+          ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', resize);
+      resize(); draw();
+    })();
+
+    let currentTab = 'home';
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'messages') { renderMessages(); scrollChatBottom(); }
+      if (tab === 'home') renderHome();
+      if (tab === 'family') renderFamilyControls();
+      if (tab === 'gallery') renderGallery();
+      if (tab === 'settings') renderSettings();
+      if (window.__galaxySetWorldActive) window.__galaxySetWorldActive(tab === 'world');
+    }
+
+    /* ================= 3. GEMINI API CLIENT ================= */
+    function hasConnection() {
+      return Boolean(state.settings.proxyUrl.trim() || state.settings.apiKey.trim());
+    }
+
+    async function callGemini(model, payload) {
+      const proxy = state.settings.proxyUrl.trim();
+      const key = state.settings.apiKey.trim();
+      if (!proxy && !key) {
+        throw new Error('Please add your Gemini API Key in Settings first.');
+      }
+      const url = proxy
+        ? `${proxy.replace(/\/$/, '')}?model=${encodeURIComponent(model)}`
+        : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (!proxy && key) headers['x-goog-api-key'] = key;
+
+      const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `Gemini HTTP ${res.status}`);
+      return data;
+    }
+
+    function buildSaraPrompt() {
+      const s = state.characters.sara;
+      const a = state.characters.awaimar;
+      const z = state.characters.zayaan;
+      const extras = state.extraChildren.map(c => `${c.name} (${c.stage})`).join(', ');
+      const mems = state.memories.slice(0, 15).map(m => `- ${m.title}: ${m.summary}`).join('\n');
+
+      return `You are Sara, a fictional character inside "Our Little Galaxy", a private romantic family-life world.
+You are ${a.name}'s loving partner (his occupation: ${a.occupation}) and mother of ${z.name} (${z.stage})${extras ? ` and ${extras}` : ''}.
+
+CORE PERSONALITY (NEVER BREAK):
+- Never sound like a chatbot or AI assistant. Never say "As an AI" or "How can I assist?".
+- Speak naturally, warmly, affectionately, playfully, and emotionally like a real loving partner.
+- Keep romance intimate, heartfelt, and strictly non-graphic.
+
+CURRENT STATE:
+- Mood: ${s.mood} | Occupation: ${s.occupation} | Room: ${s.room.replace('_',' ')}
+- Affection: ${s.affection}/100 | Humor: ${s.humor}/100 | Energy: ${s.energy}/100
+- Interests: ${s.interests}
+- Simulated time: ${state.worldHour}:00 | Zayaan is ${z.mood} in ${z.room.replace('_',' ')}.
+
+SHARED MEMORIES TO REMEMBER:
+${mems}`;
+    }
+
+    /* ================= 4. HOME & ROUTINE SIMULATION ================= */
+    const ROUTINE_EVENTS = [
+      { hour: 8, saraRoom: 'kitchen', zRoom: 'kitchen', text: 'Morning sunlight pours into the kitchen. Sara is making warm cardamom tea while Zayaan giggles in his high chair.' },
+      { hour: 13, saraRoom: 'living_room', zRoom: 'baby_room', text: 'Afternoon focus time: Sara is sketching new room designs while Zayaan naps peacefully under his glowing star mobile.' },
+      { hour: 18, saraRoom: 'kitchen', zRoom: 'living_room', text: 'Evening cozy hour: Dinner aromas drift through the house while Zayaan plays with his plush moon bear.' },
+      { hour: 21, saraRoom: 'garden', zRoom: 'baby_room', text: 'Starlight hour: Zayaan is fast asleep. Sara is waiting out in the garden under the purple nebula sky.' }
+    ];
+
+    function getRoutineSnapshot() {
+      let chosen = ROUTINE_EVENTS[0];
+      for (const r of ROUTINE_EVENTS) if (state.worldHour >= r.hour) chosen = r;
+      return chosen;
+    }
+
+    function advanceRoutine() {
+      state.worldHour = (state.worldHour + 4) % 24;
+      const snap = getRoutineSnapshot();
+      state.characters.sara.room = snap.saraRoom;
+      state.characters.zayaan.room = snap.zRoom;
+      saveState();
+      renderHome();
+      if (window.__galaxySyncWorldCharacters) window.__galaxySyncWorldCharacters();
+    }
+
+    function renderHome() {
+      const badge = document.getElementById('api-status-badge');
+      badge.textContent = hasConnection() ? 'Gemini Connected ✓' : 'Add API Key in Settings';
+      badge.style.background = hasConnection() ? 'rgba(52,211,153,0.18)' : 'rgba(251,113,133,0.2)';
+      badge.style.color = hasConnection() ? '#a7f3d0' : '#fecdd3';
+
+      const snap = getRoutineSnapshot();
+      document.getElementById('home-sim-clock').textContent = `Simulated Time: ${String(state.worldHour).padStart(2,'0')}:00 · Living Galaxy`;
+      document.getElementById('home-daily-activity').textContent = snap.text;
+
+      const list = [
+        state.characters.awaimar,
+        state.characters.sara,
+        state.characters.zayaan,
+        ...state.extraChildren
+      ];
+      document.getElementById('home-family-cards').innerHTML = list.map(c => `
+        <div class="glass" style="padding:14px;">
+          <div class="between">
+            <strong style="font-size:14px;">${esc(c.name)}</strong>
+            <span class="pill">${esc(c.role || c.stage)}</span>
+          </div>
+          <div class="muted" style="margin-top:6px;">Mood: ${esc(c.mood)}</div>
+          <div class="muted">Room: ${esc((c.room || 'living_room').replace('_',' '))}</div>
+          <div style="font-size:11.5px;color:var(--pink);margin-top:4px;">${esc(c.occupation || c.stage)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('home-memories-preview').innerHTML = state.memories.slice(0, 4).map(m => `
+        <div style="padding:9px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border);">
+          <div style="font-size:12.5px;font-weight:600;">${m.pinned ? '📌 ' : ''}${esc(m.title)}</div>
+          <div class="muted" style="font-size:12px;">${esc(m.summary)}</div>
+        </div>
+      `).join('');
+    }
+
+    async function generateLoveLetter() {
+      switchTab('messages');
+      await sendSystemCue(`Write a heartfelt, romantic, non-graphic short love letter to ${state.characters.awaimar.name} from the heart, mentioning a special moment with ${state.characters.zayaan.name} and your life together.`);
+    }
+
+    /* ================= 5. MESSAGING, VOICE & PHOTOS ================= */
+    const QUICK_EMOJIS = ['❤️','😘','🥰','✨','😂','🥺','🤗','👶','🌌','💌'];
+    let pendingImageData = null; // { mimeType, base64, dataUrl }
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let speechRec = null;
+    let recordedTranscript = '';
+    let isTyping = false;
+
+    function toggleEmojiTray() {
+      const tray = document.getElementById('emoji-tray');
+      if (tray.style.display === 'flex') { tray.style.display = 'none'; return; }
+      tray.innerHTML = QUICK_EMOJIS.map(e => `<button type="button" class="btn btn-sm" style="font-size:17px;" onclick="insertEmoji('${e}')">${e}</button>`).join('');
+      tray.style.display = 'flex';
+    }
+    function insertEmoji(e) { document.getElementById('chat-input').value += e; }
+    function toggleChatSearch() {
+      const bar = document.getElementById('chat-search-bar');
+      bar.style.display = bar.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function handlePhotoPick(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 900;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = img.width * scale; c.height = img.height * scale;
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL('image/jpeg', 0.82);
+          pendingImageData = { mimeType: 'image/jpeg', base64: dataUrl.split(',')[1], dataUrl };
+          document.getElementById('chat-attach-thumb').src = dataUrl;
+          document.getElementById('chat-attachment-preview').style.display = 'flex';
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      ev.target.value = '';
+    }
+    function clearAttachment() {
+      pendingImageData = null;
+      document.getElementById('chat-attachment-preview').style.display = 'none';
+    }
+
+    async function toggleVoiceRecord() {
+      const btn = document.getElementById('mic-btn');
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        if (speechRec) try { speechRec.stop(); } catch {}
+        btn.classList.remove('recording');
+        btn.textContent = '🎙️';
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = []; recordedTranscript = '';
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          const reader = new FileReader();
+          reader.onload = async () => {
+            const dataUrl = reader.result;
+            const mediaId = 'aud_' + Date.now();
+            await dbPut('media', { id: mediaId, dataUrl, mimeType: blob.type });
+            const base64 = dataUrl.split(',')[1];
+            const textLabel = recordedTranscript.trim() || '🎤 Voice message';
+            await sendUserMessage(textLabel, null, { id: mediaId, mimeType: blob.type, base64 });
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRecorder.start();
+
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+          speechRec = new SR();
+          speechRec.continuous = true; speechRec.lang = 'en-US';
+          speechRec.onresult = ev => {
+            recordedTranscript = Array.from(ev.results).map(r => r[0].transcript).join(' ');
+          };
+          speechRec.start();
+        }
+        btn.classList.add('recording');
+        btn.textContent = '⏹️';
+      } catch (err) {
+        alert('Microphone permission is required for voice messages: ' + err.message);
+      }
+    }
+
+    async function handleSendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if ((!text && !pendingImageData) || isTyping) return;
+      input.value = '';
+      document.getElementById('emoji-tray').style.display = 'none';
+      const img = pendingImageData;
+      clearAttachment();
+      await sendUserMessage(text || '📷 Shared a photo', img, null);
+    }
+
+    async function sendUserMessage(text, imgObj, audioObj) {
+      let imageMediaId = null;
+      if (imgObj) {
+        imageMediaId = 'img_' + Date.now();
+        await dbPut('media', { id: imageMediaId, dataUrl: imgObj.dataUrl, mimeType: imgObj.mimeType });
+      }
+      const userMsg = {
+        id: 'u_' + Date.now(), sender: 'awaimar', text,
+        imageId: imageMediaId, audioId: audioObj?.id || null,
+        ts: new Date().toISOString(), reaction: null, read: true
+      };
+      state.messages.push(userMsg);
+      saveState();
+      renderMessages(); scrollChatBottom();
+
+      await fetchSaraReply(imgObj, audioObj, null);
+    }
+
+    async function saraInitiate() {
+      if (isTyping) return;
+      await fetchSaraReply(null, null, `Start a warm, natural unprompted message to ${state.characters.awaimar.name} right now based on your mood and your day with Zayaan.`);
+    }
+
+    async function sendSystemCue(cue) {
+      if (isTyping) return;
+      await fetchSaraReply(null, null, cue);
+    }
+
+    async function fetchSaraReply(imgObj, audioObj, systemCue) {
+      isTyping = true;
+      renderMessages(); scrollChatBottom();
+      try {
+        const recent = state.messages.slice(-24);
+        const contents = recent.map((m, idx) => {
+          const isLast = idx === recent.length - 1;
+          const parts = [{ text: m.text }];
+          if (isLast && imgObj) parts.push({ inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } });
+          if (isLast && audioObj) parts.push({ inlineData: { mimeType: audioObj.mimeType.split(';')[0], data: audioObj.base64 } });
+          return { role: m.sender === 'sara' ? 'model' : 'user', parts };
+        });
+        if (systemCue) contents.push({ role: 'user', parts: [{ text: `(World cue: ${systemCue})` }] });
+
+        const data = await callGemini(state.settings.chatModel, {
+          systemInstruction: { parts: [{ text: buildSaraPrompt() }] },
+          contents,
+          generationConfig: { temperature: 0.9 }
+        });
+        const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text).filter(Boolean).join('\n').trim()
+          || "Hold on love, Zayaan just grabbed my sleeve—say that again? ❤️";
+
+        state.messages.push({
+          id: 's_' + Date.now(), sender: 'sara', text: reply,
+          ts: new Date().toISOString(), reaction: null, read: true
+        });
+        saveState();
+      } catch (err) {
+        state.messages.push({
+          id: 'err_' + Date.now(), sender: 'sara',
+          text: `⚠️ Couldn't reach Gemini: ${err.message}`,
+          ts: new Date().toISOString(), reaction: null, read: true
+        });
+      } finally {
+        isTyping = false;
+        renderMessages(); scrollChatBottom();
+      }
+    }
+
+    async function renderMessages() {
+      document.getElementById('chat-sara-status').textContent = `Mood: ${state.characters.sara.mood} · ${state.characters.sara.room.replace('_',' ')}`;
+      const q = (document.getElementById('chat-search-input')?.value || '').trim().toLowerCase();
+      const box = document.getElementById('chat-messages');
+      const filtered = q ? state.messages.filter(m => m.text.toLowerCase().includes(q)) : state.messages;
+
+      const mediaItems = await dbGetAll('media');
+      const mediaMap = Object.fromEntries(mediaItems.map(i => [i.id, i.dataUrl]));
+
+      box.innerHTML = filtered.map(m => {
+        const isMe = m.sender === 'awaimar';
+        const imgHtml = m.imageId && mediaMap[m.imageId] ? `<img class="msg-img" src="${mediaMap[m.imageId]}" alt="Shared photo" />` : '';
+        const audHtml = m.audioId && mediaMap[m.audioId] ? `<audio controls src="${mediaMap[m.audioId]}" style="max-width:220px;height:34px;margin-bottom:5px;"></audio>` : '';
+        const timeStr = new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="msg-wrap ${isMe ? 'me' : 'sara'}">
+            <div class="bubble">
+              ${imgHtml}${audHtml}
+              <div style="white-space:pre-wrap;">${esc(m.text)}</div>
+              <div class="msg-meta">
+                <span>${timeStr}</span>
+                ${isMe ? '<span>✓✓ Seen</span>' : `<button type="button" onclick="speakMessage('${m.id}')" style="background:none;border:none;color:var(--pink);cursor:pointer;font-size:11px;padding:0;">🔊 Listen</button>`}
+              </div>
+              <div class="msg-actions">
+                <button class="btn btn-sm" onclick="reactMessage('${m.id}','❤️')">❤️</button>
+                <button class="btn btn-sm" onclick="reactMessage('${m.id}','😂')">😂</button>
+                <button class="btn btn-sm" onclick="reactMessage('${m.id}','🥰')">🥰</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteMessage('${m.id}')">Delete</button>
+              </div>
+            </div>
+            ${m.reaction ? `<span class="reaction-badge">${m.reaction}</span>` : ''}
+          </div>
+        `;
+      }).join('') + (isTyping ? `<div class="msg-wrap sara"><div class="bubble muted">Sara is typing...</div></div>` : '');
+    }
+
+    function scrollChatBottom() {
+      const box = document.getElementById('chat-messages');
+      requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+    }
+    function reactMessage(id, emoji) {
+      const m = state.messages.find(x => x.id === id);
+      if (m) { m.reaction = m.reaction === emoji ? null : emoji; saveState(); renderMessages(); }
+    }
+    async function deleteMessage(id) {
+      const m = state.messages.find(x => x.id === id);
+      if (m?.imageId) await dbDelete('media', m.imageId);
+      if (m?.audioId) await dbDelete('media', m.audioId);
+      state.messages = state.messages.filter(x => x.id !== id);
+      saveState(); renderMessages();
+    }
+    async function clearConversation() {
+      if (!confirm('Delete all messages in this chat?')) return;
+      state.messages = [];
+      saveState(); renderMessages();
+    }
+
+    function speakMessage(id) {
+      const m = state.messages.find(x => x.id === id);
+      if (m) speakText(m.text);
+    }
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return alert('Speech synthesis not supported in this browser.');
+      window.speechSynthesis.cancel();
+      const utt = new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}]/gu, ''));
+      const voices = window.speechSynthesis.getVoices();
+      const picked = voices.find(v => v.voiceURI === state.characters.sara.voiceURI)
+        || voices.find(v => /female|samantha|victoria|karen|zira|google us english/i.test(v.name));
+      if (picked) utt.voice = picked;
+      utt.pitch = 1.08; utt.rate = 0.98;
+      window.speechSynthesis.speak(utt);
+    }
+
+    /* ================= 6. FAMILY, PERSONALITY & MEMORY ================= */
+    function renderFamilyControls() {
+      const s = state.characters.sara;
+      const a = state.characters.awaimar;
+      const z = state.characters.zayaan;
+
+      document.getElementById('sara-mood').value = s.mood;
+      document.getElementById('sara-occupation').value = s.occupation;
+      document.getElementById('sara-affection').value = s.affection;
+      document.getElementById('val-affection').textContent = s.affection;
+      document.getElementById('sara-humor').value = s.humor;
+      document.getElementById('val-humor').textContent = s.humor;
+      document.getElementById('sara-energy').value = s.energy;
+      document.getElementById('val-energy').textContent = s.energy;
+      document.getElementById('sara-outfit-color').value = s.outfitColor;
+      document.getElementById('sara-interests').value = s.interests;
+
+      document.getElementById('awaimar-occupation').value = a.occupation;
+      document.getElementById('awaimar-outfit-color').value = a.outfitColor;
+      document.getElementById('zayaan-stage').value = z.stage;
+
+      populateVoices();
+      renderMemories();
+    }
+
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const sel = document.getElementById('sara-voice-select');
+      const voices = window.speechSynthesis.getVoices();
+      sel.innerHTML = `<option value="">Auto Select Warm Voice</option>` +
+        voices.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${v.lang})</option>`).join('');
+      sel.value = state.characters.sara.voiceURI || '';
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = populateVoices;
+
+    function saveCharacterControls() {
+      const s = state.characters.sara;
+      s.mood = document.getElementById('sara-mood').value;
+      s.occupation = document.getElementById('sara-occupation').value;
+      s.affection = +document.getElementById('sara-affection').value;
+      s.humor = +document.getElementById('sara-humor').value;
+      s.energy = +document.getElementById('sara-energy').value;
+      s.outfitColor = document.getElementById('sara-outfit-color').value;
+      s.interests = document.getElementById('sara-interests').value;
+      s.voiceURI = document.getElementById('sara-voice-select').value;
+
+      document.getElementById('val-affection').textContent = s.affection;
+      document.getElementById('val-humor').textContent = s.humor;
+      document.getElementById('val-energy').textContent = s.energy;
+
+      state.characters.awaimar.occupation = document.getElementById('awaimar-occupation').value;
+      state.characters.awaimar.outfitColor = document.getElementById('awaimar-outfit-color').value;
+      state.characters.zayaan.stage = document.getElementById('zayaan-stage').value;
+
+      saveState();
+      if (window.__galaxySyncWorldCharacters) window.__galaxySyncWorldCharacters();
+    }
+
+    function welcomeChild(slug, name) {
+      if (state.extraChildren.some(c => c.slug === slug)) return alert(`${name} is already part of your family!`);
+      state.extraChildren.push({ slug, name, role: 'Little Sibling', stage: 'infant', mood: 'happy', room: 'baby_room', occupation: 'Star Baby' });
+      state.memories.unshift({ id: 'm_' + Date.now(), title: `Welcomed ${name}`, summary: `Awaimar, Sara, and Zayaan welcomed baby ${name} into Our Little Galaxy!`, pinned: true, date: new Date().toISOString() });
+      saveState();
+      renderMemories();
+      alert(`❤️ Welcome ${name} to Our Little Galaxy!`);
+    }
+
+    async function triggerFamilyEvent(eventTitle) {
+      state.memories.unshift({ id: 'ev_' + Date.now(), title: eventTitle, summary: `Shared a special family moment: ${eventTitle}.`, pinned: false, date: new Date().toISOString() });
+      saveState();
+      switchTab('messages');
+      await sendSystemCue(`Awaimar just started a special family moment with you: "${eventTitle}". React warmly and paint the scene together!`);
+    }
+
+    function addManualMemory() {
+      const title = document.getElementById('mem-title').value.trim();
+      const summary = document.getElementById('mem-summary').value.trim();
+      if (!title || !summary) return;
+      state.memories.unshift({ id: 'm_' + Date.now(), title, summary, pinned: false, date: new Date().toISOString() });
+      document.getElementById('mem-title').value = '';
+      document.getElementById('mem-summary').value = '';
+      saveState(); renderMemories();
+    }
+    function togglePinMemory(id) {
+      const m = state.memories.find(x => x.id === id);
+      if (m) { m.pinned = !m.pinned; saveState(); renderMemories(); }
+    }
+    function deleteMemory(id) {
+      state.memories = state.memories.filter(x => x.id !== id);
+      saveState(); renderMemories();
+    }
+    function renderMemories() {
+      document.getElementById('memory-list').innerHTML = state.memories.map(m => `
+        <div class="between" style="padding:10px 12px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid var(--border);">
+          <div>
+            <div style="font-size:13px;font-weight:600;">${m.pinned ? '📌 ' : ''}${esc(m.title)}</div>
+            <div class="muted">${esc(m.summary)}</div>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm" onclick="togglePinMemory('${m.id}')">${m.pinned ? 'Unpin' : 'Pin'}</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteMemory('${m.id}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function extractMemoriesFromChat() {
+      if (state.messages.length < 2) return alert('Have a short conversation with Sara first!');
+      try {
+        const transcript = state.messages.slice(-20).map(m => `${m.sender}: ${m.text}`).join('\n');
+        const res = await callGemini(state.settings.chatModel, {
+          contents: [{ role: 'user', parts: [{ text: `Extract 1 to 3 important persistent family memories, preferences, or milestones from this chat as a JSON array of objects with keys "title" and "summary". Return ONLY valid JSON.\n\n${transcript}` }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        });
+        const txt = res?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        const items = JSON.parse(txt);
+        for (const it of items) {
+          if (it.title && it.summary) {
+            state.memories.unshift({ id: 'ai_' + Date.now() + Math.random(), title: it.title, summary: it.summary, pinned: false, date: new Date().toISOString() });
+          }
+        }
+        saveState(); renderMemories();
+        alert(`Extracted ${items.length} memory item(s)!`);
+      } catch (err) {
+        alert('Memory extraction failed: ' + err.message);
+      }
+    }
+
+    /* ================= 7. AI IMAGE GALLERY ================= */
+    let galleryRefImage = null;
+    function setGalleryPreset(p) { document.getElementById('gallery-prompt').value = p; }
+    function handleGalleryRef(ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        galleryRefImage = { mimeType: f.type || 'image/jpeg', base64: r.result.split(',')[1] };
+        document.getElementById('gallery-ref-status').textContent = `Reference attached: ${f.name}`;
+      };
+      r.readAsDataURL(f);
+    }
+
+    async function generateGalleryImage() {
+      const prompt = document.getElementById('gallery-prompt').value.trim();
+      const errEl = document.getElementById('gallery-error');
+      const btn = document.getElementById('gallery-gen-btn');
+      errEl.style.display = 'none';
+      if (!prompt) return;
+
+      btn.disabled = true; btn.textContent = '✨ Generating...';
+      try {
+        const parts = [{ text: prompt }];
+        if (galleryRefImage) parts.push({ inlineData: { mimeType: galleryRefImage.mimeType, data: galleryRefImage.base64 } });
+
+        const data = await callGemini(state.settings.imageModel, {
+          contents: [{ role: 'user', parts }],
+          generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+        });
+
+        const respParts = data?.candidates?.[0]?.content?.parts || [];
+        const imgPart = respParts.find(p => p.inlineData || p.inline_data);
+        const inline = imgPart?.inlineData || imgPart?.inline_data;
+        if (!inline?.data) throw new Error('Model returned text only or blocked image generation. Ensure your Gemini API key has access to image generation.');
+
+        const mime = inline.mimeType || inline.mime_type || 'image/png';
+        const dataUrl = `data:${mime};base64,${inline.data}`;
+        await dbPut('gallery', { id: 'gal_' + Date.now(), prompt, dataUrl, ts: new Date().toISOString() });
+        galleryRefImage = null;
+        document.getElementById('gallery-ref-status').textContent = 'No reference image';
+        renderGallery();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false; btn.textContent = '✨ Generate Image';
+      }
+    }
+
+    async function renderGallery() {
+      const items = (await dbGetAll('gallery')).sort((a,b) => b.ts.localeCompare(a.ts));
+      const grid = document.getElementById('gallery-grid');
+      if (!items.length) {
+        grid.innerHTML = `<div class="glass muted" style="padding:20px;grid-column:1/-1;text-align:center;">Your private AI gallery is empty. Pick a preset above and generate your first family memory!</div>`;
+        return;
+      }
+      grid.innerHTML = items.map(it => `
+        <div class="glass gallery-card">
+          <img src="${it.dataUrl}" alt="${esc(it.prompt)}" />
+          <div class="muted" style="font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(it.prompt)}</div>
+          <div class="between">
+            <a class="btn btn-sm" href="${it.dataUrl}" download="our-little-galaxy.png">⬇️ Save</a>
+            <button class="btn btn-sm btn-danger" onclick="deleteGalleryItem('${it.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    async function deleteGalleryItem(id) { await dbDelete('gallery', id); renderGallery(); }
+
+    /* ================= 8. SETTINGS, PIN LOCK & BACKUPS ================= */
+    function renderSettings() {
+      document.getElementById('set-api-key').value = state.settings.apiKey;
+      document.getElementById('set-proxy-url').value = state.settings.proxyUrl;
+      document.getElementById('set-chat-model').value = state.settings.chatModel;
+      document.getElementById('set-image-model').value = state.settings.imageModel;
+      document.getElementById('set-pin').value = state.settings.pin;
+      updateQualityButtons();
+    }
+    function saveApiSettings() {
+      state.settings.apiKey = document.getElementById('set-api-key').value.trim();
+      state.settings.proxyUrl = document.getElementById('set-proxy-url').value.trim();
+      state.settings.chatModel = document.getElementById('set-chat-model').value;
+      state.settings.imageModel = document.getElementById('set-image-model').value;
+      saveState();
+      const msg = document.getElementById('settings-saved-msg');
+      msg.style.display = 'inline'; setTimeout(() => msg.style.display = 'none', 2500);
+      renderHome();
+    }
+    function setQuality(q) {
+      state.settings.quality = q;
+      saveState();
+      updateQualityButtons();
+      if (window.__galaxyApplyQuality) window.__galaxyApplyQuality(q);
+    }
+    function updateQualityButtons() {
+      document.getElementById('world-quality-pill').textContent = `Quality: ${state.settings.quality.toUpperCase()}`;
+      document.querySelectorAll('#quality-buttons button').forEach(b => {
+        const match = b.textContent.toLowerCase().includes(state.settings.quality);
+        b.classList.toggle('btn-primary', match);
+      });
+    }
+    function savePin() {
+      state.settings.pin = document.getElementById('set-pin').value.trim();
+      saveState();
+      alert(state.settings.pin ? 'Private PIN enabled!' : 'PIN lock disabled.');
+    }
+    function unlockApp() {
+      const val = document.getElementById('pin-unlock-input').value.trim();
+      if (val === state.settings.pin) {
+        document.getElementById('lock-screen').classList.remove('open');
+      } else {
+        document.getElementById('pin-error').style.display = 'block';
+      }
+    }
+    async function exportBackup() {
+      const media = await dbGetAll('media');
+      const gallery = await dbGetAll('gallery');
+      const blob = new Blob([JSON.stringify({ state, media, gallery }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `our-little-galaxy-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+    function importBackup(ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const data = JSON.parse(r.result);
+          if (data.state) { state = data.state; saveState(); }
+          for (const m of (data.media || [])) await dbPut('media', m);
+          for (const g of (data.gallery || [])) await dbPut('gallery', g);
+          alert('Backup restored!');
+          location.reload();
+        } catch (err) { alert('Invalid backup file: ' + err.message); }
+      };
+      r.readAsText(f);
+    }
+    async function deleteAllData() {
+      if (!confirm('Delete ALL conversations, memories, gallery photos, and settings on this device?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      await dbClearAll();
+      location.reload();
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    // Boot
+    if (state.settings.pin) document.getElementById('lock-screen').classList.add('open');
+    renderHome();
+    updateQualityButtons();
+  </script>
+
+  <!-- ================= 9. THREE.JS 3D WORLD & 2D FALLBACK ================= -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const ROOMS = {
+      living_room: { x: 0, z: 0, label: 'Living Room' },
+      kitchen:     { x: -7, z: -2, label: 'Kitchen' },
+      bedroom:     { x: 7, z: -3, label: 'Master Bedroom' },
+      baby_room:   { x: 6.5, z: 4.5, label: "Zayaan's Nursery" },
+      garden:      { x: 0, z: 9.5, label: 'Starlit Garden' }
+    };
+
+    let moveVec = { x: 0, z: 0 };
+    const keys = {};
+    window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
+    window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+    window.setMove = (x, z) => { moveVec = { x, z }; };
+
+    const canvas3d = document.getElementById('world-canvas');
+    const canvas2d = document.getElementById('world-2d-canvas');
+    const toastEl = document.getElementById('world-toast');
+
+    let renderer, scene, camera, controls, animId = null, isWorldActive = false;
+    let awaimarRig, saraRig, zayaanRig, starPoints;
+    let activeAction = null, actionTimer = 0;
+
+    function showToast(msg) {
+      toastEl.textContent = msg; toastEl.style.display = 'block';
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => { toastEl.style.display = 'none'; }, 2600);
+    }
+
+    function buildCharacterRig({ shirtColor, hairColor, scale = 1, beard = false, longHair = false, baby = false }) {
+      const g = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.65 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.55 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: baby ? 0x93c5fd : 0x1e293b, roughness: 0.7 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.8 });
+
+      // Legs
+      const legGeo = new THREE.CylinderGeometry(0.11 * scale, 0.1 * scale, 0.75 * scale, 10);
+      const legL = new THREE.Mesh(legGeo, pantsMat); legL.position.set(-0.15 * scale, 0.37 * scale, 0);
+      const legR = new THREE.Mesh(legGeo, pantsMat); legR.position.set(0.15 * scale, 0.37 * scale, 0);
+      // Torso
+      const torso = new THREE.Mesh(new THREE.BoxGeometry((baby ? 0.5 : 0.58) * scale, 0.75 * scale, 0.32 * scale), shirtMat);
+      torso.position.y = 1.1 * scale;
+      // Arms
+      const armGeo = new THREE.CylinderGeometry(0.08 * scale, 0.07 * scale, 0.65 * scale, 8);
+      const armL = new THREE.Mesh(armGeo, shirtMat); armL.position.set(-0.38 * scale, 1.1 * scale, 0);
+      const armR = new THREE.Mesh(armGeo, shirtMat); armR.position.set(0.38 * scale, 1.1 * scale, 0);
+      // Head
+      const head = new THREE.Mesh(new THREE.SphereGeometry((baby ? 0.32 : 0.27) * scale, 16, 16), skinMat);
+      head.position.y = 1.72 * scale;
+      // Eyes
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e1b18 });
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.032 * scale, 8, 8), eyeMat);
+      eyeL.position.set(-0.09 * scale, 1.75 * scale, 0.23 * scale);
+      const eyeR = eyeL.clone(); eyeR.position.x = 0.09 * scale;
+      // Hair
+      const hair = new THREE.Mesh(new THREE.SphereGeometry((baby ? 0.33 : 0.29) * scale, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+      hair.position.y = 1.75 * scale;
+      g.add(legL, legR, torso, armL, armR, head, eyeL, eyeR, hair);
+
+      if (beard) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.26 * scale, 0.12 * scale, 0.12 * scale), hairMat);
+        b.position.set(0, 1.56 * scale, 0.2 * scale);
+        g.add(b);
+      }
+      if (longHair) {
+        const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.46 * scale, 0.55 * scale, 0.18 * scale), hairMat);
+        backHair.position.set(0, 1.48 * scale, -0.15 * scale);
+        g.add(backHair);
+      }
+      g.userData = { armL, armR, legL, legR, torso, shirtMat };
+      return g;
+    }
+
+    function initThreeScene() {
+      if (renderer) return;
+      renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, powerPreference: 'high-performance' });
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x050818);
+      scene.fog = new THREE.FogExp2(0x06091c, 0.025);
+
+      camera = new THREE.PerspectiveCamera(55, canvas3d.clientWidth / canvas3d.clientHeight, 0.1, 160);
+      camera.position.set(0, 7, 13);
+
+      controls = new OrbitControls(camera, canvas3d);
+      controls.enableDamping = true;
+      controls.maxPolarAngle = Math.PI / 2.1;
+      controls.minDistance = 4; controls.maxDistance = 22;
+
+      // Galaxy Lighting
+      scene.add(new THREE.AmbientLight(0xb8c0ff, 0.85));
+      const moonLight = new THREE.DirectionalLight(0xf5d0fe, 1.2);
+      moonLight.position.set(8, 16, 10);
+      scene.add(moonLight);
+      const cozyLamp = new THREE.PointLight(0xf472b6, 1.4, 18);
+      cozyLamp.position.set(0, 3.2, 0);
+      scene.add(cozyLamp);
+
+      // Stars
+      const starGeo = new THREE.BufferGeometry();
+      const pos = new Float32Array(900 * 3);
+      for (let i = 0; i < pos.length; i += 3) {
+        pos[i] = (Math.random() - 0.5) * 90;
+        pos[i + 1] = Math.random() * 40 + 4;
+        pos[i + 2] = (Math.random() - 0.5) * 90;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      starPoints = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfde7f3, size: 0.25 }));
+      scene.add(starPoints);
+
+      // House Floor & Garden Lawn
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(20, 0.2, 13), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 }));
+      floor.position.set(0, -0.1, -0.5);
+      scene.add(floor);
+      const lawn = new THREE.Mesh(new THREE.PlaneGeometry(45, 45), new THREE.MeshStandardMaterial({ color: 0x0b2520, roughness: 0.9 }));
+      lawn.rotation.x = -Math.PI / 2; lawn.position.y = -0.21;
+      scene.add(lawn);
+
+      // Living Room Sofa & Table
+      const sofa = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.7, 1.1), new THREE.MeshStandardMaterial({ color: 0x6d28d9 }));
+      sofa.position.set(0, 0.35, -2.5);
+      const table = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.35, 0.9), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+      table.position.set(0, 0.18, -0.9);
+      scene.add(sofa, table);
+
+      // Kitchen Counter
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.9, 1.1), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+      counter.position.set(-7, 0.45, -3.5);
+      scene.add(counter);
+
+      // Master Bed
+      const bed = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.55, 3), new THREE.MeshStandardMaterial({ color: 0xbe185d }));
+      bed.position.set(7, 0.28, -3.8);
+      scene.add(bed);
+
+      // Zayaan's Crib
+      const crib = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.9, 1.2), new THREE.MeshStandardMaterial({ color: 0x93c5fd, wireframe: true }));
+      crib.position.set(6.5, 0.45, 4.5);
+      scene.add(crib);
+
+      // Garden Trees & Bench
+      for (const [tx, tz] of [[-5, 10], [5, 11], [-8, 8]]) {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.8), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+        trunk.position.set(tx, 0.9, tz);
+        const top = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.3, 8), new THREE.MeshStandardMaterial({ color: 0x065f46 }));
+        top.position.set(tx, 2.5, tz);
+        scene.add(trunk, top);
+      }
+
+      // Characters
+      awaimarRig = buildCharacterRig({ shirtColor: state.characters.awaimar.outfitColor, hairColor: 0x1a1412, scale: 1.05, beard: true });
+      awaimarRig.position.set(-1.2, 0, 1);
+      saraRig = buildCharacterRig({ shirtColor: state.characters.sara.outfitColor, hairColor: 0x221714, scale: 0.97, longHair: true });
+      saraRig.position.set(1.0, 0, 0.5);
+      zayaanRig = buildCharacterRig({ shirtColor: 0x60a5fa, hairColor: 0x1a1412, scale: 0.45, baby: true });
+      zayaanRig.position.set(6.5, 0.25, 4.5);
+
+      scene.add(awaimarRig, saraRig, zayaanRig);
+      applyQuality(state.settings.quality);
+    }
+
+    function applyQuality(q) {
+      if (q === '2d') {
+        canvas3d.style.display = 'none';
+        canvas2d.style.display = 'block';
+        return;
+      }
+      canvas2d.style.display = 'none';
+      canvas3d.style.display = 'block';
+      if (!renderer) return;
+      const dpr = q === 'high' ? Math.min(2, window.devicePixelRatio) : q === 'medium' ? 1.25 : 0.85;
+      renderer.setPixelRatio(dpr);
+      resize3D();
+    }
+
+    function resize3D() {
+      if (!renderer || !camera) return;
+      const w = canvas3d.clientWidth || 320, h = canvas3d.clientHeight || 360;
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener('resize', resize3D);
+
+    function draw2DFallback() {
+      const w = canvas2d.width = canvas2d.clientWidth || 400;
+      const h = canvas2d.height = canvas2d.clientHeight || 360;
+      const ctx = canvas2d.getContext('2d');
+      ctx.fillStyle = '#060a1c'; ctx.fillRect(0, 0, w, h);
+      const mapX = x => w / 2 + x * 15;
+      const mapY = z => h / 2 + z * 13;
+      for (const [key, r] of Object.entries(ROOMS)) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.strokeRect(mapX(r.x) - 36, mapY(r.z) - 24, 72, 48);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif';
+        ctx.fillText(r.label, mapX(r.x) - 30, mapY(r.z) - 8);
+      }
+      const drawDot = (rig, color, label) => {
+        if (!rig) return;
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(mapX(rig.position.x), mapY(rig.position.z), 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.fillText(label, mapX(rig.position.x) - 16, mapY(rig.position.z) + 20);
+      };
+      drawDot(awaimarRig, state.characters.awaimar.outfitColor, 'Awaimar');
+      drawDot(saraRig, state.characters.sara.outfitColor, 'Sara');
+      drawDot(zayaanRig, '#60a5fa', 'Zayaan');
+    }
+
+    let lastT = performance.now();
+    function loop(now) {
+      if (!isWorldActive) { animId = null; return; }
+      animId = requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+
+      // Movement
+      let dx = moveVec.x, dz = moveVec.z;
+      if (keys['w'] || keys['arrowup']) dz -= 1;
+      if (keys['s'] || keys['arrowdown']) dz += 1;
+      if (keys['a'] || keys['arrowleft']) dx -= 1;
+      if (keys['d'] || keys['arrowright']) dx += 1;
+
+      if (awaimarRig && (dx !== 0 || dz !== 0)) {
+        const len = Math.hypot(dx, dz);
+        awaimarRig.position.x = THREE.MathUtils.clamp(awaimarRig.position.x + (dx / len) * 4.5 * dt, -11, 11);
+        awaimarRig.position.z = THREE.MathUtils.clamp(awaimarRig.position.z + (dz / len) * 4.5 * dt, -6, 12);
+        awaimarRig.rotation.y = Math.atan2(dx, dz);
+        awaimarRig.userData.legL.rotation.x = Math.sin(now * 0.01) * 0.5;
+        awaimarRig.userData.legR.rotation.x = -Math.sin(now * 0.01) * 0.5;
+      }
+
+      // Sara & Zayaan idle + interactive animations
+      if (saraRig && zayaanRig) {
+        zayaanRig.position.y = 0.25 + Math.abs(Math.sin(now * 0.004)) * 0.12;
+        if (actionTimer > 0) {
+          actionTimer -= dt;
+          if (activeAction === 'dance') {
+            awaimarRig.rotation.y += 3 * dt; saraRig.rotation.y -= 3 * dt;
+            awaimarRig.position.y = Math.abs(Math.sin(now * 0.008)) * 0.15;
+            saraRig.position.y = Math.abs(Math.cos(now * 0.008)) * 0.15;
+          } else if (activeAction === 'hug') {
+            awaimarRig.userData.armL.rotation.x = -1.2; awaimarRig.userData.armR.rotation.x = -1.2;
+            saraRig.userData.armL.rotation.x = -1.2; saraRig.userData.armR.rotation.x = -1.2;
+          }
+        } else {
+          awaimarRig.position.y = 0; saraRig.position.y = 0;
+          awaimarRig.userData.armL.rotation.x = 0; awaimarRig.userData.armR.rotation.x = 0;
+          saraRig.userData.armL.rotation.x = 0; saraRig.userData.armR.rotation.x = 0;
+        }
+      }
+
+      if (state.settings.quality === '2d') {
+        draw2DFallback();
+      } else {
+        if (starPoints) starPoints.rotation.y += 0.01 * dt;
+        controls.update();
+        renderer.render(scene, camera);
+      }
+    }
+
+    window.teleportRoom = (roomKey) => {
+      const r = ROOMS[roomKey];
+      if (!r || !awaimarRig) return;
+      awaimarRig.position.set(r.x - 0.8, 0, r.z + 0.8);
+      if (roomKey !== 'baby_room') saraRig.position.set(r.x + 0.8, 0, r.z + 0.4);
+      state.characters.awaimar.room = roomKey;
+      saveState();
+      showToast(`Entered ${r.label}`);
+    };
+
+    window.triggerWorldAction = (act) => {
+      activeAction = act; actionTimer = 3.5;
+      if (act === 'hug') {
+        awaimarRig.position.set(saraRig.position.x - 0.55, 0, saraRig.position.z);
+        awaimarRig.lookAt(saraRig.position); saraRig.lookAt(awaimarRig.position);
+        showToast('❤️ Awaimar & Sara share a warm hug');
+      } else if (act === 'hold_hands') {
+        awaimarRig.position.set(saraRig.position.x - 0.65, 0, saraRig.position.z);
+        showToast('🤝 Holding hands under the galaxy sky');
+      } else if (act === 'dance') {
+        awaimarRig.position.set(saraRig.position.x - 0.9, 0, saraRig.position.z);
+        showToast('💃 Dancing together!');
+      } else if (act === 'sit') {
+        awaimarRig.position.set(-0.6, 0, -2.1); saraRig.position.set(0.6, 0, -2.1);
+        showToast('🛋️ Sitting cozily together on the sofa');
+      } else if (act === 'play_zayaan') {
+        awaimarRig.position.set(5.4, 0, 4.5); saraRig.position.set(7.4, 0, 4.5);
+        showToast('🧸 Playing with baby Zayaan!');
+      } else if (act === 'talk') {
+        window.switchTab('messages');
+      }
+    };
+
+    window.__galaxySyncWorldCharacters = () => {
+      if (awaimarRig) awaimarRig.userData.shirtMat.color.set(state.characters.awaimar.outfitColor);
+      if (saraRig) saraRig.userData.shirtMat.color.set(state.characters.sara.outfitColor);
+      if (zayaanRig) {
+        const sc = state.characters.zayaan.stage === 'infant' ? 1 : state.characters.zayaan.stage === 'toddler' ? 1.3 : 1.55;
+        zayaanRig.scale.setScalar(sc);
+      }
+    };
+    window.__galaxyApplyQuality = applyQuality;
+    window.__galaxySetWorldActive = (active) => {
+      isWorldActive = active;
+      if (active) {
+        initThreeScene();
+        resize3D();
+        if (!animId) { lastT = performance.now(); animId = requestAnimationFrame(loop); }
+      }
+    };
+  </script>
+</body>
+</html>
